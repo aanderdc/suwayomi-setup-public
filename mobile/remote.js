@@ -260,6 +260,11 @@ export default {
   }
 };`;
 
+  const DENO_SNIPPET = WORKER_SNIPPET
+    .replace('export default {\n  async fetch(request, env, ctx) {', 'Deno.serve(async (request) => {\n  const env = null, ctx = null;')
+    .replace("bridge: 'suwayomi-movil-multi'", "bridge: 'suwayomi-movil-deno'")
+    .replace(/\n  \}\n\};$/, '\n});');
+
   const ES_TAG_ALIASES = {
     'accion': 'action',
     'aventura': 'adventure',
@@ -1092,6 +1097,7 @@ export default {
   window.SuwayomiRemote = {
     SOURCES_META,
     WORKER_SNIPPET,
+    DENO_SNIPPET,
     reloadCaches,
     cleanBaseUrl,
     getConfig,

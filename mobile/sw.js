@@ -1,13 +1,13 @@
-const CACHE_NAME = 'suwayomi-movil-v20';
+const CACHE_NAME = 'suwayomi-movil-v21';
 const MEDIA_CACHE = 'suwayomi-offline-media-v1';
 const SHELL_URLS = [
   '/movil/',
   '/movil/index.html',
-  '/movil/styles.css?v=20',
-  '/movil/offline.js?v=20',
-  '/movil/extras.js?v=20',
-  '/movil/remote.js?v=20',
-  '/movil/app.js?v=20',
+  '/movil/styles.css?v=21',
+  '/movil/offline.js?v=21',
+  '/movil/extras.js?v=21',
+  '/movil/remote.js?v=21',
+  '/movil/app.js?v=21',
   '/movil/manifest.json',
   '/movil/icon-192.png',
   '/movil/icon-512.png',

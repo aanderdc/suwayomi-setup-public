@@ -64,8 +64,9 @@ suwayomi-setup-public/
 │   ├── extras.js              # Filtro +18, tags, PIN, bóveda, recorte de bordes, Wake Lock
 │   └── sw.js, manifest.json, icon-*     # Service Worker offline e iconos PWA
 │
-├── cloudflare-worker/         # Puente CORS gratuito (v3) para leer sin encender el PC
-│   ├── mangadex-worker.js     # Código listo para pegar en Cloudflare Workers (100k req/día gratis)
+├── cloudflare-worker/         # Puente CORS gratuito (v4) para leer sin encender el PC
+│   ├── deno-bridge.ts         # Recomendado en España: Deno Deploy (1M req/mes gratis, sin bloqueos LaLiga)
+│   ├── mangadex-worker.js     # Alternativa para Cloudflare Workers (100k req/día gratis)
 │   └── README.md              # Guía paso a paso (2 minutos)
 │
 └── docs/                      # Guías sencillas en texto plano

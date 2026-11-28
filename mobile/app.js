@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v20';
+  const APP_VERSION = 'v21';
   const API_URL = '/api/graphql';
   const VAULT_API_URL = '/movil/__vault__/api/graphql';
   const PREFS_KEY = 'suwayomi_mobile_prefs_v3';
@@ -451,32 +451,51 @@
     updateRemoteBanner();
   }
 
-  function openWorkerSetupSheet() {
+  function openWorkerSetupSheet(provider = 'deno') {
     if (!Remote) return;
+    const isDeno = provider !== 'cloudflare';
+    const snippet = isDeno ? (Remote.DENO_SNIPPET || Remote.WORKER_SNIPPET) : Remote.WORKER_SNIPPET;
     openAppSheet(`
       <div class="sheet-title">
-        <span>Puente gratuito Cloudflare (2 min)</span>
+        <span>Puente gratuito sin PC (2 min)</span>
         <button id="wkCloseBtn" class="secondary-btn" type="button" style="padding:5px 10px;font-size:12px">Cerrar</button>
       </div>
-      <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);line-height:1.45">
-        El navegador bloquea peticiones directas a MangaDex (CORS). Con una cuenta gratuita de Cloudflare Workers (100.000 peticiones/día gratis, sin tarjeta) tienes tu puente privado en 2 minutos:
-      </p>
-      <ol style="margin:0 0 10px;padding-left:18px;font-size:12px;color:#d6dde8;line-height:1.5">
-        <li>Entra en <strong>dash.cloudflare.com</strong> → <strong>Workers &amp; Pages</strong> → <strong>Create Worker</strong>.</li>
-        <li>Pulsa <strong>Deploy</strong> y luego <strong>Edit code</strong>.</li>
-        <li>Borra el código de ejemplo, pega el de abajo y pulsa <strong>Deploy</strong>.</li>
-        <li>Copia tu URL <code>https://tu-worker.workers.dev</code> y pégala en Ajustes.</li>
-      </ol>
-      <div class="worker-code-box" id="wkCodeBox">${esc(Remote.WORKER_SNIPPET)}</div>
+      <div class="seg-control two" style="margin-bottom:10px">
+        <button class="seg-btn ${isDeno ? 'active' : ''}" data-wk-prov="deno" type="button">Deno Deploy (sin bloqueos)</button>
+        <button class="seg-btn ${!isDeno ? 'active' : ''}" data-wk-prov="cloudflare" type="button">Cloudflare Worker</button>
+      </div>
+      ${isDeno ? `
+        <p style="margin:0 0 8px;font-size:12px;color:var(--muted);line-height:1.45">
+          <strong>Recomendado en España:</strong> corre fuera de Cloudflare (no se bloquea con partidos de LaLiga). 1M peticiones/mes gratis sin tarjeta:
+        </p>
+        <ol style="margin:0 0 10px;padding-left:18px;font-size:12px;color:#d6dde8;line-height:1.5">
+          <li>Entra en <strong>dash.deno.com</strong> (inicia sesión con GitHub) → <strong>New Playground</strong>.</li>
+          <li>Borra el código de ejemplo, pega el de abajo y pulsa <strong>Save &amp; Deploy</strong>.</li>
+          <li>Copia tu URL <code>https://tu-puente.deno.dev</code> y pégala en Ajustes.</li>
+        </ol>
+      ` : `
+        <p style="margin:0 0 8px;font-size:12px;color:var(--muted);line-height:1.45">
+          Cuenta gratuita de Cloudflare Workers (100.000 peticiones/día gratis). <em>Nota: en España las operadoras bloquean <code>workers.dev</code> durante partidos de fútbol.</em>
+        </p>
+        <ol style="margin:0 0 10px;padding-left:18px;font-size:12px;color:#d6dde8;line-height:1.5">
+          <li>Entra en <strong>dash.cloudflare.com</strong> → <strong>Workers &amp; Pages</strong> → <strong>Create Worker</strong>.</li>
+          <li>Pulsa <strong>Deploy</strong> → <strong>Edit code</strong>, pega el código y pulsa <strong>Deploy</strong>.</li>
+          <li>Copia tu URL <code>https://tu-worker.workers.dev</code> y pégala en Ajustes.</li>
+        </ol>
+      `}
+      <div class="worker-code-box" id="wkCodeBox">${esc(snippet)}</div>
       <div style="display:flex;gap:8px;margin-top:10px">
         <button id="wkCopyBtn" class="primary-btn" type="button" style="flex:1;padding:10px">Copiar código</button>
-        <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener" class="secondary-btn" style="text-decoration:none;display:inline-flex;align-items:center">Abrir Cloudflare</a>
+        <a href="${isDeno ? 'https://dash.deno.com/' : 'https://dash.cloudflare.com/'}" target="_blank" rel="noopener" class="secondary-btn" style="text-decoration:none;display:inline-flex;align-items:center">${isDeno ? 'Abrir Deno' : 'Abrir Cloudflare'}</a>
       </div>
     `);
     $('wkCloseBtn').addEventListener('click', closeAppSheet);
+    appSheet.querySelectorAll('[data-wk-prov]').forEach((b) => {
+      b.addEventListener('click', () => openWorkerSetupSheet(b.dataset.wkProv));
+    });
     $('wkCopyBtn').addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(Remote.WORKER_SNIPPET);
+        await navigator.clipboard.writeText(snippet);
         showToast('Código copiado al portapapeles');
       } catch {
         const range = document.createRange();
@@ -3284,16 +3303,16 @@
 
         ${rCfg.mode === 'direct' ? `
           <div class="setting-group">
-            <span class="setting-label">URL de tu puente Cloudflare Worker (gratis, 100k req/día)</span>
-            <input id="remWorkerInput" class="remote-input" type="url" placeholder="https://mangadex-puente.tu-usuario.workers.dev" value="${esc(rCfg.workerUrl || '')}">
+            <span class="setting-label">URL de tu puente gratuito (Deno Deploy o Cloudflare Worker)</span>
+            <input id="remWorkerInput" class="remote-input" type="url" placeholder="https://tu-puente.deno.dev" value="${esc(rCfg.workerUrl || '')}">
             <div style="font-size:11.5px;color:var(--muted);margin-top:5px">
               ${isLocalhost
-                ? 'Estás en localhost: funciona directo sin Worker. Para usar desde el móvil/Tailscale pega tu Worker.'
-                : 'Obligatorio desde móvil/Tailscale porque el navegador bloquea CORS directo hacia api.mangadex.org.'}
+                ? 'Estás en localhost: MangaDex funciona directo. Para LeerCapitulo/WeebCentral o móvil pega tu puente gratuito.'
+                : 'Recomendado en España: Deno Deploy (*.deno.dev) porque no sufre los bloqueos de LaLiga a Cloudflare.'}
             </div>
             <div style="display:flex;gap:8px;margin-top:8px">
               <button id="remWorkerSaveBtn" class="primary-btn" type="button" style="flex:1;padding:9px 10px;font-size:13px">Guardar y probar</button>
-              <button id="remWorkerCodeBtn" class="secondary-btn" type="button" style="padding:9px 10px;font-size:12.5px">Código Worker v4</button>
+              <button id="remWorkerCodeBtn" class="secondary-btn" type="button" style="padding:9px 10px;font-size:12.5px">Código puente v4</button>
             </div>
             <div id="remWorkerStatus" class="remote-status"></div>
           </div>
